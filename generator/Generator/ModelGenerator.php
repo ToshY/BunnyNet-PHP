@@ -414,7 +414,7 @@ class ModelGenerator
             throw new Exception(
                 sprintf(
                     "Content type '%s' not found in request body.",
-                    array_key_first($requestBody->getRawSpecData()['content']), // @phpstan-ignore method.nonObject
+                    array_key_first($requestBody->content), // @phpstan-ignore property.nonObject
                 ),
             );
         }
@@ -578,7 +578,10 @@ class ModelGenerator
 
         $constructorComments = [];
         foreach ($pathParameters as $param) {
-            $name = $param['name'];
+            // Snake case path parameters (e.g. `db_id` in Database API) are converted to camelCase property names.
+            $name = str_contains($param['name'], '_') === true
+                ? lcfirst(str_replace('_', '', ucwords($param['name'], '_')))
+                : $param['name'];
             $type = self::getPhpTypeFromOpenApiType($param['type']);
             if (
                 array_key_exists($name, $replacements) === true
@@ -886,9 +889,16 @@ class ModelGenerator
         );
 
         if ($specifications->validate() === false) {
-            $errors = implode(PHP_EOL, $specifications->getErrors());
+            // Some specs use security scheme names that violate the Components Object key pattern (e.g. "Scoped API Key");
+            // security schemes are not used by the generator, so these errors are ignored.
+            $errors = array_filter(
+                $specifications->getErrors(),
+                fn (string $error) => preg_match("/Invalid key '[^']+' used in Components Object for attribute 'securitySchemes'/", $error) !== 1,
+            );
 
-            throw new RuntimeException('Invalid OpenAPI specification: ' . $errors);
+            if ($errors !== []) {
+                throw new RuntimeException('Invalid OpenAPI specification: ' . implode(PHP_EOL, $errors));
+            }
         }
 
         return $specifications;
@@ -1074,12 +1084,16 @@ class ModelGenerator
         $newHeadersPerResponse = [];
         // If one of the responses has a content type set, use it for header
         foreach ($apiResponseContent as $code => $response) {
-            $hasContent = isset($response->getRawSpecData()['content']);
-            if ($hasContent === false) {
+            $apiContentTypeArray = array_keys($response->content ?? []);
+            if ($apiContentTypeArray === []) {
                 continue;
             }
 
-            $apiContentTypeArray = array_keys($response->getRawSpecData()['content']);
+            // Error responses with only "problem details" (RFC 9457) bodies should not determine the Accept header.
+            if (array_diff($apiContentTypeArray, ['application/problem+json']) === []) {
+                continue;
+            }
+
             foreach ($apiContentTypeArray as $apiContentType) {
                 if (str_contains($apiContentType, 'xml') === true) {
                     unset($apiContentTypeArray[$apiContentType]);
@@ -1087,7 +1101,7 @@ class ModelGenerator
             }
 
             $newHeadersPerResponse[$code] = self::findMimeTypeForOpenApiContentType(
-                $response->getRawSpecData(),
+                $apiContentTypeArray,
                 [MimeType::ALL, MimeType::JSON, MimeType::OCTET_STREAM],
             );
         }
@@ -1115,20 +1129,18 @@ class ModelGenerator
         }
 
         return self::findMimeTypeForOpenApiContentType(
-            $requestBody->getRawSpecData(),
+            array_keys($requestBody->content),
             [MimeType::ALL, MimeType::JSON, MimeType::JSON_ALL, MimeType::OCTET_STREAM],
         );
     }
 
     /**
-     * @param array<mixed> $rawSpecData
+     * @param array<int,string> $apiContentTypeArray
      * @param string[] $allowedMimeTypes
      * @return string
      */
-    private static function findMimeTypeForOpenApiContentType(array $rawSpecData, array $allowedMimeTypes): string
+    private static function findMimeTypeForOpenApiContentType(array $apiContentTypeArray, array $allowedMimeTypes): string
     {
-        $apiContentTypeArray = array_keys($rawSpecData['content']);
-
         $mimeType = null;
         foreach ($allowedMimeTypes as $findMimeType) {
             if (in_array($findMimeType, $apiContentTypeArray, true) === false) {
@@ -1158,8 +1170,19 @@ class ModelGenerator
      */
     private function getNamespaceFromPath(string $path, string $httpMethod): array
     {
-        /* @phpstan-ignore-next-line property.notFound */
-        $specData = $this->apiSpec->paths->getPath($path)->getRawSpecData()[$httpMethod];
+        /** @var Operation $operation */
+        $operation = $this->apiSpec->paths->getPath($path)->{$httpMethod}; // @phpstan-ignore property.notFound
+
+        // Only keep keys that are present in the spec, as the logic below distinguishes between absent and present keys.
+        $specData = array_filter(
+            [
+                'operationId' => $operation->operationId,
+                'summary' => $operation->summary,
+                'description' => $operation->description,
+                'tags' => $operation->tags === [] ? null : $operation->tags,
+            ],
+            fn ($value) => $value !== null,
+        );
 
         if (isset($specData['operationId']) === false && (empty($specData['summary']) === true || empty($specData['description']) === true)) {
             $class = self::generateOperationIdFromPath($path, $httpMethod);

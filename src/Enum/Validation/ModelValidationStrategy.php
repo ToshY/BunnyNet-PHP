@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ToshY\BunnyNet\Enum\Validation;
 
 use ToshY\BunnyNet\Enum\Validation\Map\Core;
+use ToshY\BunnyNet\Enum\Validation\Map\Database;
 use ToshY\BunnyNet\Enum\Validation\Map\EdgeScripting;
 use ToshY\BunnyNet\Enum\Validation\Map\EdgeStorage;
 use ToshY\BunnyNet\Enum\Validation\Map\Logging;
@@ -37,6 +38,7 @@ enum ModelValidationStrategy
     {
         return array_merge(
             Core::$map,
+            Database::$map,
             EdgeScripting::$map,
             EdgeStorage::$map,
             Logging::$map,

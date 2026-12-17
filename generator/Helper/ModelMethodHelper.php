@@ -284,6 +284,17 @@ final class ModelMethodHelper
         $currentSchema = $schema;
         $clonedSchema = clone $currentSchema; // Always start with a clone to avoid modifying original
 
+        // OpenAPI 3.1 expresses nullability as a type array (e.g. `["string", "null"]`); reduce it to the single non-null type.
+        /** @var mixed $schemaType `cebe/php-openapi` documents `type` as string, but keeps 3.1 type arrays as-is. */
+        $schemaType = $currentSchema->type;
+        if (is_array($schemaType) === true) {
+            $nonNullTypes = array_values(array_diff($schemaType, ['null']));
+            if (count($nonNullTypes) === 1) {
+                $clonedSchema->type = $nonNullTypes[0];
+                $currentSchema = $clonedSchema;
+            }
+        }
+
         // Handle oneOf/anyOf
         if (empty($currentSchema->oneOf) === false) {
             /* @phpstan-ignore-next-line property.notFound */
