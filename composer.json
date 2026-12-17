@@ -45,7 +45,7 @@
     "phpstan/phpstan": "^2.3",
     "phpunit/phpunit": "^11.5",
     "nette/php-generator": "^4.2",
-    "cebe/php-openapi": "^1.8"
+    "devizzent/cebe-php-openapi": "^1.1.6"
   },
   "config": {
   }
