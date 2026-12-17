@@ -9,12 +9,17 @@ use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\AddApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\DeleteApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\DeployApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplication;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationBySlug;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationLogLabelValues;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationLogs;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationOverview;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationStatistics;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationStatisticsCharts;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationUsageSummary;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\ListApplicationLogLabels;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\ListApplications;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\PatchApplication;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\RequestContainerExecSession;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\RestartApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\UndeployApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\UpdateApplication;
@@ -79,6 +84,11 @@ final class MagicContainers
         DeleteApplication::class => ModelValidationStrategy::NONE,
         PatchApplication::class => ModelValidationStrategy::STRICT_BODY,
         RestartApplication::class => ModelValidationStrategy::NONE,
+        GetApplicationLogLabelValues::class => ModelValidationStrategy::STRICT_QUERY,
+        GetApplicationLogs::class => ModelValidationStrategy::STRICT_QUERY,
+        ListApplicationLogLabels::class => ModelValidationStrategy::NONE,
+        GetApplicationBySlug::class => ModelValidationStrategy::NONE,
+        RequestContainerExecSession::class => ModelValidationStrategy::STRICT_BODY,
         GetApplicationAutoscaling::class => ModelValidationStrategy::NONE,
         UpdateApplicationAutoscaling::class => ModelValidationStrategy::STRICT_BODY,
         ListContainerRegistries::class => ModelValidationStrategy::NONE,

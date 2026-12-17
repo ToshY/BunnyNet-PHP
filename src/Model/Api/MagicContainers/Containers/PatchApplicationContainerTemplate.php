@@ -164,6 +164,7 @@ class PatchApplicationContainerTemplate implements ModelInterface, BodyModelInte
                     new AbstractParameter(name: 'displayName', type: Type::STRING_TYPE, required: true),
                     new AbstractParameter(name: 'cdn', type: Type::OBJECT_TYPE, children: [
                         new AbstractParameter(name: 'isSslEnabled', type: Type::BOOLEAN_TYPE),
+                        new AbstractParameter(name: 'containerUsesHttps', type: Type::BOOLEAN_TYPE),
                         new AbstractParameter(name: 'stickySessions', type: Type::OBJECT_TYPE, children: [
                             new AbstractParameter(name: 'enabled', type: Type::BOOLEAN_TYPE),
                             new AbstractParameter(name: 'sessionHeaders', type: Type::ARRAY_TYPE, required: true, children: [

@@ -45,6 +45,7 @@ use ToshY\BunnyNet\Model\Api\Core\DnsZone\IssueWildcardCertificate;
 use ToshY\BunnyNet\Model\Api\Core\DnsZone\ListDnsZoneRecords;
 use ToshY\BunnyNet\Model\Api\Core\DnsZone\ListDnsZones;
 use ToshY\BunnyNet\Model\Api\Core\DnsZone\RecheckDnsConfiguration;
+use ToshY\BunnyNet\Model\Api\Core\DnsZone\Resolve;
 use ToshY\BunnyNet\Model\Api\Core\DnsZone\TriggerScan;
 use ToshY\BunnyNet\Model\Api\Core\DnsZone\UpdateDnsRecord;
 use ToshY\BunnyNet\Model\Api\Core\DnsZone\UpdateDnsZone;
@@ -73,6 +74,7 @@ use ToshY\BunnyNet\Model\Api\Core\PullZone\AddCustomCertificate;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\AddCustomHostname;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\AddOrUpdateEdgeRule;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\AddPullZone;
+use ToshY\BunnyNet\Model\Api\Core\PullZone\AddTags;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\CheckPullZoneAvailability;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\CompleteExternalDnsCertificate;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\CompleteExternalHttpCertificate;
@@ -83,7 +85,9 @@ use ToshY\BunnyNet\Model\Api\Core\PullZone\GetOptimizerStatistics;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\GetOriginShieldQueueStatistics;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\GetPullZone;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\GetSafeHopStatistics;
+use ToshY\BunnyNet\Model\Api\Core\PullZone\GetTags;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\ListPullZones;
+use ToshY\BunnyNet\Model\Api\Core\PullZone\ListTags;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\LoadFreeCertificate;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\PurgeCache;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\RemoveAllowedReferer;
@@ -91,6 +95,7 @@ use ToshY\BunnyNet\Model\Api\Core\PullZone\RemoveBlockedIp;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\RemoveBlockedReferer;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\RemoveCertificate;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\RemoveCustomHostname;
+use ToshY\BunnyNet\Model\Api\Core\PullZone\RemoveTags;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\RequestExternalDnsCertificate;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\RequestExternalHttpCertificate;
 use ToshY\BunnyNet\Model\Api\Core\PullZone\ResetTokenKey;
@@ -101,6 +106,12 @@ use ToshY\BunnyNet\Model\Api\Core\PullZone\UpdatePullZone;
 use ToshY\BunnyNet\Model\Api\Core\Purge\PurgeUrl;
 use ToshY\BunnyNet\Model\Api\Core\Purge\PurgeUrlByHeader;
 use ToshY\BunnyNet\Model\Api\Core\Region\ListRegions;
+use ToshY\BunnyNet\Model\Api\Core\ScopedApiKeys\CopyScopedApiKey;
+use ToshY\BunnyNet\Model\Api\Core\ScopedApiKeys\CreateScopedApiKey;
+use ToshY\BunnyNet\Model\Api\Core\ScopedApiKeys\DeleteScopedApiKey;
+use ToshY\BunnyNet\Model\Api\Core\ScopedApiKeys\GetScopedApiKey;
+use ToshY\BunnyNet\Model\Api\Core\ScopedApiKeys\GetScopedApiKeyPermissions;
+use ToshY\BunnyNet\Model\Api\Core\ScopedApiKeys\ListScopedApiKeys;
 use ToshY\BunnyNet\Model\Api\Core\Search\GlobalSearch;
 use ToshY\BunnyNet\Model\Api\Core\Statistics\GetStatistics;
 use ToshY\BunnyNet\Model\Api\Core\StorageZone\AddStorageZone;
@@ -172,6 +183,7 @@ final class Core
         GetDnsZone::class => ModelValidationStrategy::STRICT_QUERY,
         UpdateDnsZone::class => ModelValidationStrategy::STRICT_BODY,
         DeleteDnsZone::class => ModelValidationStrategy::NONE,
+        Resolve::class => ModelValidationStrategy::STRICT_QUERY,
         ExportDnsRecords::class => ModelValidationStrategy::NONE,
         CheckDnsZoneAvailability::class => ModelValidationStrategy::STRICT_BODY,
         ListDnsZoneRecords::class => ModelValidationStrategy::STRICT_QUERY,
@@ -251,6 +263,16 @@ final class Core
         GetSafeHopStatistics::class => ModelValidationStrategy::STRICT_QUERY,
         GetStatistics::class => ModelValidationStrategy::STRICT_QUERY,
         GlobalSearch::class => ModelValidationStrategy::STRICT_QUERY,
+        CopyScopedApiKey::class => ModelValidationStrategy::STRICT_BODY,
+        ListScopedApiKeys::class => ModelValidationStrategy::STRICT_QUERY,
+        CreateScopedApiKey::class => ModelValidationStrategy::STRICT_BODY,
+        GetScopedApiKey::class => ModelValidationStrategy::NONE,
+        DeleteScopedApiKey::class => ModelValidationStrategy::NONE,
+        GetScopedApiKeyPermissions::class => ModelValidationStrategy::NONE,
+        GetTags::class => ModelValidationStrategy::NONE,
+        AddTags::class => ModelValidationStrategy::STRICT_BODY,
+        RemoveTags::class => ModelValidationStrategy::STRICT_QUERY,
+        ListTags::class => ModelValidationStrategy::STRICT_QUERY,
         GetPriceEstimation::class => ModelValidationStrategy::STRICT_QUERY,
         AddOrigin::class => ModelValidationStrategy::STRICT_BODY,
         UpdateOrigin::class => ModelValidationStrategy::STRICT_BODY,

@@ -8,12 +8,17 @@ use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\AddApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\DeleteApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\DeployApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplication;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationBySlug;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationLogLabelValues;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationLogs;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationOverview;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationStatistics;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationStatisticsCharts;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\GetApplicationUsageSummary;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\ListApplicationLogLabels;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\ListApplications;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\PatchApplication;
+use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\RequestContainerExecSession;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\RestartApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\UndeployApplication;
 use ToshY\BunnyNet\Model\Api\MagicContainers\Applications\UpdateApplication;
@@ -98,6 +103,21 @@ final class MagicContainers
         ],
         '/apps/{appId}/restart' => [
             'post' => RestartApplication::class,
+        ],
+        '/apps/{appId}/logs/labels/{labelId}' => [
+            'get' => GetApplicationLogLabelValues::class,
+        ],
+        '/apps/{appId}/logs' => [
+            'get' => GetApplicationLogs::class,
+        ],
+        '/apps/{appId}/logs/labels' => [
+            'get' => ListApplicationLogLabels::class,
+        ],
+        '/apps/by-slug/{slug}' => [
+            'get' => GetApplicationBySlug::class,
+        ],
+        '/apps/{appId}/exec' => [
+            'post' => RequestContainerExecSession::class,
         ],
         '/apps/{appId}/autoscaling' => [
             'get' => GetApplicationAutoscaling::class,
