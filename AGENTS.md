@@ -84,7 +84,7 @@ task docs:live        # Dev server on port 8001 (override with p=PORT)
 
 | Path                                                                                 | Purpose                                            |
 |--------------------------------------------------------------------------------------|----------------------------------------------------|
-| `src/Model/Api/{Core,Stream,Shield,EdgeStorage,EdgeScripting,OriginErrors,Logging}/` | Auto-generated endpoint models                     |
+| `src/Model/Api/{Core,Stream,Shield,EdgeStorage,EdgeScripting,OriginErrors,Logging,MagicContainers,Database}/` | Auto-generated endpoint models |
 | `src/Enum/Validation/Map/`                                                           | Auto-generated validation strategy maps            |
 | `src/Attributes/`                                                                    | PHP 8.1 attributes for model property roles        |
 | `src/Validation/Strategy/`                                                           | Body/Query validation strategies (Strict/Lax/None) |
