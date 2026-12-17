@@ -62,6 +62,43 @@ Git pre-commit hooks run `phpcs`, `phpstan`, `phpmd`, and `phpunit` — enable v
 - **Rector** targets PHP 8.1–8.3 level sets, runs only on `src/`.
 - Tests are in `tests/` mirroring `src/` structure. `ParameterValidatorTest` is the main test file.
 
+## Generator Notes
+
+### OpenAPI parser
+
+The generator uses [`devizzent/cebe-php-openapi`](https://github.com/DEVizzent/cebe-php-openapi), a maintained fork of `cebe/php-openapi` (same `cebe\openapi\` namespace). Upstream `cebe/php-openapi` 1.8 is unmaintained, rejects OpenAPI 3.1 specs, and crashes on empty security requirements (`security: [{}]`, valid per OpenAPI 3.0.4; see [cebe/php-openapi#238](https://github.com/cebe/php-openapi/issues/238)). The fork has no `getRawSpecData()`: use typed properties (`$operation->operationId`, `$response->content`, ...) instead.
+
+### Spec quirks the generator handles
+
+Bunny's specs come from different teams/toolchains and differ in conventions (OpenAPI version, operationId style, property casing, content types). Quirks handled in `generator/`:
+
+- **Invalid `securitySchemes` keys** (e.g. `Scoped API Key` in Core, Edge Scripting, Magic Containers): violates the Components Object key pattern `^[a-zA-Z0-9\.\-_]+$`. The validation error is ignored in `ModelGenerator::parseApiSpec()`, as security schemes are not used by the generator. Remove the filter once Bunny fixes the specs.
+- **OpenAPI 3.1 nullable types** (`type: ["string", "null"]`, Database API): reduced to the non-null type in `ModelMethodHelper::getEffectiveSchema()`.
+- **`application/problem+json` error responses** ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), Database API): skipped when determining the `Accept` header, which is based on the success response. Bunny returns problem details for errors regardless of the `Accept` header, so no `Accept` support for it is needed.
+- **snake_case path parameters** (`db_id`, Database API): converted to camelCase property names (`$dbId`) for PHPMD; `getPath()` placeholders still match the original name.
+- **Operations without `operationId`** (Edge Storage, Origin Errors, some Magic Containers): class name falls back on the summary/description.
+
+### Adding a new API group
+
+1. Add a case to `src/Enum/Generator.php` and the base URL to `src/Enum/Endpoint.php` (include a path prefix if the spec's `servers` URL has one, e.g. `api.bunny.net/mc`, `api.bunny.net/database`).
+2. Add a `str_contains($fileName, '<slug>')` match arm in both `generator/Command/generate-maps.php` and `generator/Command/generate-models.php`; unknown manifest entries throw and break `task specs`.
+3. Run the generator, then register the new `src/Enum/Validation/Map/<Group>.php` in `ModelValidationStrategy::all()`, otherwise its models are not validated. (Known gap: `MagicContainers` and `OriginErrors` are currently not registered.)
+4. Add `docs/<group>-api.md` and a `nav` entry in `zensical.toml`.
+
+### Regenerating a single API
+
+`API_SPEC_MANIFEST` is read with `file_get_contents()`, so a filtered manifest can be passed as a `data://` URI to regenerate one API without pulling in upstream changes for the others:
+
+```shell
+M="data://text/plain;base64,$(curl -s https://toshy.github.io/bunnynet-openapi-specification/manifest.json \
+  | jq -c '[.[] | select(.fileName=="database-api.json")]' | base64 -w0)"
+for s in generate-maps.php "generate-models.php --log" generate-maps.php; do
+  API_SPEC_MANIFEST="$M" docker compose run --rm -T php php /app/generator/Command/$s
+done
+```
+
+To verify that a generator or dependency change does not alter existing models, run the full generator twice (before/after the change) on copies of the repo against the same local spec snapshot (`fileUrl` pointing to local files) and diff `src/Model`, `src/Enum/Validation/Map` and `generator/Map`.
+
 ## Documentation
 
 Docs live in `docs/` and are built with [Zensical](https://zensical.org/). Published at [toshy.github.io/BunnyNet-PHP](https://toshy.github.io/BunnyNet-PHP).
