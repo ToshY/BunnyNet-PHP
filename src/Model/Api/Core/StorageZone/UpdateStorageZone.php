@@ -48,6 +48,8 @@ class UpdateStorageZone implements ModelInterface, BodyModelInterface
     public function getBody(): array
     {
         return [
+            new AbstractParameter(name: 'FtpEnabled', type: Type::BOOLEAN_TYPE),
+            new AbstractParameter(name: 'SftpEnabled', type: Type::BOOLEAN_TYPE),
             new AbstractParameter(name: 'ReplicationZones', type: Type::ARRAY_TYPE, children: [
                 new AbstractParameter(name: null, type: Type::STRING_TYPE),
             ]),

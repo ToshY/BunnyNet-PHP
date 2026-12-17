@@ -44,6 +44,8 @@ class AddStorageZone implements ModelInterface, BodyModelInterface
     public function getBody(): array
     {
         return [
+            new AbstractParameter(name: 'FtpEnabled', type: Type::BOOLEAN_TYPE),
+            new AbstractParameter(name: 'SftpEnabled', type: Type::BOOLEAN_TYPE),
             new AbstractParameter(name: 'Name', type: Type::STRING_TYPE, required: true),
             new AbstractParameter(name: 'Region', type: Type::STRING_TYPE, required: true),
             new AbstractParameter(name: 'ReplicationRegions', type: Type::ARRAY_TYPE, children: [
