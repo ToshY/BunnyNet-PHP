@@ -27,6 +27,9 @@ final class Endpoint
     /** @var string Magic Containers API endpoint */
     public const MAGIC_CONTAINERS = 'api.bunny.net/mc';
 
+    /** @var string Database API endpoint */
+    public const DATABASE = 'api.bunny.net/database';
+
     /** @var string Storage Zone Region API Endpoint | Frankfurt (Germany) | Main */
     public const EDGE_STORAGE_DE = 'storage.bunnycdn.com';
 

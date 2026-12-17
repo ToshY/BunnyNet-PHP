@@ -34,6 +34,7 @@ foreach ($manifests as $file) {
         str_contains($fileName, 'shield-api') => \ToshY\BunnyNet\Enum\Generator::SHIELD->value,
         str_contains($fileName, 'origin-errors') => \ToshY\BunnyNet\Enum\Generator::ORIGIN_ERRORS->value,
         str_contains($fileName, 'magic-containers') => \ToshY\BunnyNet\Enum\Generator::MAGIC_CONTAINERS->value,
+        str_contains($fileName, 'database-api') => \ToshY\BunnyNet\Enum\Generator::DATABASE->value,
         default => throw new RuntimeException(
             sprintf(
                 'Unknown API type with file name: `%s`',

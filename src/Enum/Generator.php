@@ -24,4 +24,6 @@ enum Generator: string
     case ORIGIN_ERRORS = 'OriginErrors';
 
     case MAGIC_CONTAINERS = 'MagicContainers';
+
+    case DATABASE = 'Database';
 }
