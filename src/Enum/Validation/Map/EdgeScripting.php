@@ -9,11 +9,14 @@ use ToshY\BunnyNet\Model\Api\EdgeScripting\Code\GetCode;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Code\SetCode;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\AddEdgeScript;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\DeleteEdgeScript;
+use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\Disconnect;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\GetEdgeScript;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\GetEdgeScriptStatistics;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\ListEdgeScripts;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\RotateDeploymentKey;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\UpdateEdgeScript;
+use ToshY\BunnyNet\Model\Api\EdgeScripting\Logs\ListByDate;
+use ToshY\BunnyNet\Model\Api\EdgeScripting\Logs\ListEdgeScriptLogs;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Release\GetActiveReleases;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Release\GetReleases;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Release\PublishRelease;
@@ -38,6 +41,7 @@ final class EdgeScripting
         GetEdgeScript::class => ModelValidationStrategy::NONE,
         UpdateEdgeScript::class => ModelValidationStrategy::STRICT_BODY,
         DeleteEdgeScript::class => ModelValidationStrategy::STRICT_QUERY,
+        Disconnect::class => ModelValidationStrategy::NONE,
         GetEdgeScriptStatistics::class => ModelValidationStrategy::STRICT_QUERY,
         ListEdgeScripts::class => ModelValidationStrategy::STRICT_QUERY,
         AddEdgeScript::class => ModelValidationStrategy::STRICT_BODY,
@@ -56,5 +60,7 @@ final class EdgeScripting
         GetReleases::class => ModelValidationStrategy::STRICT_QUERY,
         PublishRelease::class => ModelValidationStrategy::STRICT_BODY,
         PublishReleaseByUuid::class => ModelValidationStrategy::STRICT_BODY,
+        ListEdgeScriptLogs::class => ModelValidationStrategy::STRICT_QUERY,
+        ListByDate::class => ModelValidationStrategy::STRICT_QUERY,
     ];
 }

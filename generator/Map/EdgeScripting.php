@@ -8,11 +8,14 @@ use ToshY\BunnyNet\Model\Api\EdgeScripting\Code\GetCode;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Code\SetCode;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\AddEdgeScript;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\DeleteEdgeScript;
+use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\Disconnect;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\GetEdgeScript;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\GetEdgeScriptStatistics;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\ListEdgeScripts;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\RotateDeploymentKey;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\EdgeScript\UpdateEdgeScript;
+use ToshY\BunnyNet\Model\Api\EdgeScripting\Logs\ListByDate;
+use ToshY\BunnyNet\Model\Api\EdgeScripting\Logs\ListEdgeScriptLogs;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Release\GetActiveReleases;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Release\GetReleases;
 use ToshY\BunnyNet\Model\Api\EdgeScripting\Release\PublishRelease;
@@ -43,6 +46,9 @@ final class EdgeScripting
             'get' => GetEdgeScript::class,
             'post' => UpdateEdgeScript::class,
             'delete' => DeleteEdgeScript::class,
+        ],
+        '/compute/script/{id}/integration' => [
+            'delete' => Disconnect::class,
         ],
         '/compute/script/{id}/statistics' => [
             'get' => GetEdgeScriptStatistics::class,
@@ -85,6 +91,12 @@ final class EdgeScripting
         ],
         '/compute/script/{id}/publish/{uuid}' => [
             'post' => PublishReleaseByUuid::class,
+        ],
+        '/{scriptId}' => [
+            'get' => ListEdgeScriptLogs::class,
+        ],
+        '/{scriptId}/{date}' => [
+            'get' => ListByDate::class,
         ],
     ];
 }
